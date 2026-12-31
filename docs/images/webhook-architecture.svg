@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="920" viewBox="0 0 1500 920" font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#2b2b2b">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b5453a"/>
+    </marker>
+  </defs>
+
+  <rect width="1500" height="920" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="50" y="62" font-size="28" font-weight="600">Shopify webhook processing</text>
+  <text x="50" y="94" font-size="17" fill="#666">store first, reply fast, process later</text>
+
+  <!-- ===== Boxes and lines ===== -->
+  <g fill="none" stroke="#2b2b2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Shopify -->
+    <rect x="50" y="150" width="210" height="120" rx="10"/>
+    <!-- Receiver -->
+    <rect x="380" y="120" width="340" height="235" rx="10"/>
+    <!-- Queue -->
+    <rect x="840" y="150" width="260" height="120" rx="10"/>
+    <!-- Worker -->
+    <rect x="1190" y="150" width="260" height="155" rx="10"/>
+    <!-- Recovery job -->
+    <rect x="745" y="320" width="200" height="100" rx="10"/>
+    <!-- MongoDB (cylinder) -->
+    <path d="M380,505 v150 a170,24 0 0 0 340,0 v-150"/>
+    <ellipse cx="550" cy="505" rx="170" ry="24"/>
+    <!-- External downstream service (dashed: outside our system) -->
+    <rect x="1190" y="490" width="260" height="130" rx="10" stroke-dasharray="8 6"/>
+    <!-- Monitoring -->
+    <rect x="50" y="720" width="1400" height="160" rx="12" stroke-dasharray="10 7"/>
+
+    <!-- Shopify -> Receiver -->
+    <path d="M262,195 L376,195" marker-end="url(#arrow)"/>
+    <!-- 200 OK back to Shopify -->
+    <path d="M376,240 L264,240" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+    <!-- Receiver -> MongoDB -->
+    <path d="M550,357 L550,476" marker-end="url(#arrow)"/>
+    <!-- Receiver -> Queue -->
+    <path d="M722,210 L836,210" marker-end="url(#arrow)"/>
+    <!-- Queue -> Worker -->
+    <path d="M1102,210 L1186,210" marker-end="url(#arrow)"/>
+    <!-- Worker -> Downstream -->
+    <path d="M1320,307 L1320,486" marker-end="url(#arrow)"/>
+    <!-- MongoDB -> Recovery job -->
+    <path d="M700,492 L788,424" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+    <!-- Recovery job -> Queue -->
+    <path d="M895,318 L895,274" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- Failure path in muted red -->
+  <g fill="none" stroke="#b5453a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- retry loop: Worker -> back to Queue -->
+    <path d="M1300,148 C1290,95 1000,95 975,146" marker-end="url(#arrow-red)"/>
+    <!-- DLQ box -->
+    <rect x="840" y="490" width="260" height="130" rx="10"/>
+    <!-- Queue -> DLQ -->
+    <path d="M970,272 L970,486" marker-end="url(#arrow-red)"/>
+  </g>
+
+  <!-- ===== Text ===== -->
+  <!-- Shopify -->
+  <text x="155" y="200" font-size="21" font-weight="600" text-anchor="middle">Shopify store</text>
+  <text x="155" y="228" font-size="15" text-anchor="middle" fill="#666">orders/create</text>
+  <text x="155" y="250" font-size="15" text-anchor="middle" fill="#666">products/update</text>
+  <text x="319" y="185" font-size="14" text-anchor="middle">webhook</text>
+  <text x="319" y="262" font-size="14" text-anchor="middle" fill="#666">200 OK</text>
+
+  <!-- Receiver -->
+  <text x="550" y="158" font-size="21" font-weight="600" text-anchor="middle">Webhook Receiver</text>
+  <text x="550" y="181" font-size="14" text-anchor="middle" fill="#666">(small Express endpoint)</text>
+  <text x="405" y="220" font-size="16">1. Verify HMAC signature</text>
+  <text x="425" y="241" font-size="14" fill="#b5453a">invalid → 401, stop</text>
+  <text x="405" y="273" font-size="16">2. Save event to MongoDB</text>
+  <text x="405" y="304" font-size="16">3. Add job to queue</text>
+  <text x="405" y="335" font-size="16">4. Reply 200 OK, fast</text>
+
+  <!-- arrow labels -->
+  <text x="565" y="425" font-size="14">2. save</text>
+  <text x="779" y="199" font-size="14" text-anchor="middle">3. add job</text>
+  <text x="1144" y="199" font-size="14" text-anchor="middle">pick up</text>
+  <text x="1332" y="385" font-size="14">call</text>
+  <text x="905" y="301" font-size="14">re-add</text>
+  <text x="768" y="478" font-size="13" fill="#666">finds stuck events</text>
+
+  <!-- Queue -->
+  <text x="970" y="198" font-size="21" font-weight="600" text-anchor="middle">Redis + BullMQ</text>
+  <text x="970" y="226" font-size="15" text-anchor="middle" fill="#666">job queue</text>
+  <text x="970" y="249" font-size="15" text-anchor="middle" fill="#666">job id = webhook id</text>
+
+  <!-- Worker -->
+  <text x="1320" y="184" font-size="21" font-weight="600" text-anchor="middle">Worker</text>
+  <text x="1210" y="211" font-size="14">1. Claim atomically:</text>
+  <text x="1226" y="230" font-size="14" fill="#666">received → processing</text>
+  <text x="1226" y="249" font-size="14" fill="#666">already taken or done? skip</text>
+  <text x="1210" y="271" font-size="14">2. Success → processed</text>
+  <text x="1210" y="292" font-size="14" fill="#b5453a">3. Fail → received, retry</text>
+
+  <!-- Retry label -->
+  <text x="1140" y="78" font-size="16" text-anchor="middle" fill="#b5453a">failed? retry with exponential backoff</text>
+  <text x="1140" y="101" font-size="14" text-anchor="middle" fill="#b5453a">wait 30s → 1m → 2m → 4m (max 5 tries)</text>
+
+  <!-- Recovery job -->
+  <text x="845" y="349" font-size="17" font-weight="600" text-anchor="middle">Recovery job</text>
+  <text x="845" y="371" font-size="13" text-anchor="middle" fill="#666">every 1 min, re-queues</text>
+  <text x="845" y="390" font-size="13" text-anchor="middle" fill="#666">events stuck in "received"</text>
+  <text x="845" y="409" font-size="13" text-anchor="middle" fill="#666">or "processing" too long</text>
+
+  <!-- MongoDB -->
+  <text x="550" y="562" font-size="21" font-weight="600" text-anchor="middle">MongoDB</text>
+  <text x="550" y="588" font-size="15" text-anchor="middle" fill="#666">webhook_events collection</text>
+  <text x="550" y="615" font-size="15" text-anchor="middle">unique index on webhook id</text>
+  <text x="550" y="639" font-size="14" text-anchor="middle" fill="#666">duplicate → skip, still reply 200</text>
+
+  <!-- DLQ -->
+  <text x="985" y="445" font-size="14" fill="#b5453a">still failing</text>
+  <text x="985" y="465" font-size="14" fill="#b5453a">after 5 tries</text>
+  <text x="970" y="535" font-size="20" font-weight="600" text-anchor="middle" fill="#b5453a">Dead Letter Queue</text>
+  <text x="970" y="564" font-size="15" text-anchor="middle">event marked "failed"</text>
+  <text x="970" y="589" font-size="15" text-anchor="middle">alert → fix → replay</text>
+
+  <!-- Downstream -->
+  <text x="1320" y="530" font-size="18" font-weight="600" text-anchor="middle">External Downstream</text>
+  <text x="1320" y="553" font-size="18" font-weight="600" text-anchor="middle">Service</text>
+  <text x="1320" y="581" font-size="14" text-anchor="middle" fill="#666">sends Idempotency-Key</text>
+  <text x="1320" y="601" font-size="14" text-anchor="middle" fill="#666">= webhook id</text>
+
+  <!-- Side note -->
+  <text x="60" y="525" font-size="15" fill="#666">If MongoDB is down:</text>
+  <text x="60" y="548" font-size="15" fill="#666">no 200 is sent, so</text>
+  <text x="60" y="571" font-size="15" fill="#666">Shopify retries later.</text>
+  <text x="60" y="594" font-size="15" fill="#666">Nothing is lost.</text>
+
+  <!-- Monitoring -->
+  <text x="80" y="762" font-size="21" font-weight="600">Monitoring &amp; alerts</text>
+  <text x="300" y="762" font-size="14" fill="#666">(watches everything above)</text>
+  <text x="80" y="810" font-size="15">• Receiver errors</text>
+  <text x="94" y="833" font-size="15" fill="#666">and slow replies</text>
+  <text x="430" y="810" font-size="15">• Queue size and</text>
+  <text x="444" y="833" font-size="15" fill="#666">oldest job waiting</text>
+  <text x="780" y="810" font-size="15">• Failed jobs per minute</text>
+  <text x="794" y="833" font-size="15" fill="#666">and events re-queued by recovery</text>
+  <text x="1150" y="810" font-size="15" fill="#b5453a">• DLQ not empty</text>
+  <text x="1164" y="833" font-size="15" fill="#666">→ send an alert</text>
+</svg>
