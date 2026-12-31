@@ -115,6 +115,8 @@ First 429 on request #31:
 
 Exactly 30 writes succeeded, and request 31 onwards got `429` with a `Retry-After` header.
 
+![Load test against the live deployment: 30 created, 20 rate limited](docs/images/load-test.png)
+
 ## Tests
 
 `npm test` runs 82 tests:
