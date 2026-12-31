@@ -2,7 +2,7 @@
 
 A small REST API for creating, reading, updating and cancelling orders, built with **Node.js, Express 5 and MongoDB (Mongoose)**. It includes API-key authentication, input validation, tests, and both bonus features: **idempotency keys** and **rate limiting**.
 
-- **Live API:** `https://<your-app>.onrender.com` *(replace after deploying)*
+- **Live API:** https://order-management-api-4sak.onrender.com (try [/health](https://order-management-api-4sak.onrender.com/health) or [/api/v1/orders](https://order-management-api-4sak.onrender.com/api/v1/orders))
 - **Postman collection:** [docs/postman_collection.json](docs/postman_collection.json)
 - **System design (Part 2):** [docs/system-design.md](docs/system-design.md)
 
@@ -93,23 +93,27 @@ Code: [rateLimit.js](src/middleware/rateLimit.js)
 **Load test:**
 
 ```bash
-npm run loadtest -- --url https://<your-app>.onrender.com --key <API_KEY> --requests 50
+npm run loadtest -- --url https://order-management-api-4sak.onrender.com --key <API_KEY> --requests 50
 ```
 
-Output against a local instance (6 writes had already been made in that minute, so 24 more were allowed):
+Output against the live deployment (50 requests, 10 at a time):
 
 ```
 Status codes
-  201 created       24
-  429 rate limited  26
+  201 created       30
+  429 rate limited  20
 
-First 429 on request #25:
-  retry-after: 55
-  ratelimit: limit=30, remaining=0, reset=55
-  body: { "error": { "code": "RATE_LIMITED", "message": "Too many write requests: the limit is 30 per 60 seconds. ..." } }
+Took 1.9s (25.7 req/s)
+Latency ms: p50 322, p95 1049, max 1306
+
+First 429 on request #31:
+  retry-after: 59
+  ratelimit: limit=30, remaining=0, reset=59
+  ratelimit-policy: 30;w=60
+  body: { "error": { "code": "RATE_LIMITED", "message": "Too many write requests: the limit is 30 per 60 seconds. Retry after the time in the Retry-After header." } }
 ```
 
-*(Replace this with the output from the deployed URL.)*
+Exactly 30 writes succeeded, and request 31 onwards got `429` with a `Retry-After` header.
 
 ## Tests
 
@@ -132,10 +136,10 @@ Hosted on **Render** (free tier) with **MongoDB Atlas** (free cluster).
 
 ## Postman collection
 
-[docs/postman_collection.json](docs/postman_collection.json) has every endpoint plus the main error cases (401, 400, 404, 409, 422), with test scripts that check each response.
+[docs/postman_collection.json](docs/postman_collection.json) has every endpoint plus the main error cases (401, 400, 404, 409, 422), with test scripts that check each response. Every request includes a **saved example response recorded from the live deployment**.
 
 1. In Postman, **Import** the file.
-2. On the collection's **Variables** tab, set `baseUrl` (the live URL or `http://localhost:3000`) and `apiKey`.
+2. On the collection's **Variables** tab, set `apiKey`. `baseUrl` already points to the live URL (change it to `http://localhost:3000` to run locally).
 3. Click **Run** to run all 21 requests in order. "Create order" saves the new order's ID for the requests after it.
 
 Or from the command line: `npx newman run docs/postman_collection.json --env-var baseUrl=<url> --env-var apiKey=<key>`

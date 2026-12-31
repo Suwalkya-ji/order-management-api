@@ -1,17 +1,17 @@
 {
   "info": {
     "name": "Order Management API",
-    "description": "Order Management API (Code To Couture assignment, Part 1).\n\n**Setup:** set the collection variables `baseUrl` (live Render URL or http://localhost:3000) and `apiKey` (one of the server's API_KEYS).\n\n**Run order:** run the folders top to bottom (or use the Collection Runner). \"Create order\" saves `orderId`, which the later requests use.\n\nReads are public. Writes need the `X-API-Key` header. All amounts are in INR.\nErrors always look like `{ \"error\": { \"code\", \"message\", \"details\"? } }`.",
+    "description": "Order Management API (Code To Couture assignment, Part 1).\n\n**Setup:** set the collection variables `baseUrl` (defaults to the live URL https://order-management-api-4sak.onrender.com; use http://localhost:3000 to run locally) and `apiKey` (one of the server's API_KEYS).\n\n**Run order:** run the folders top to bottom (or use the Collection Runner). \"Create order\" saves `orderId`, which the later requests use.\n\nReads are public. Writes need the `X-API-Key` header. All amounts are in INR.\nErrors always look like `{ \"error\": { \"code\", \"message\", \"details\"? } }`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:3000"
+      "value": "https://order-management-api-4sak.onrender.com"
     },
     {
       "key": "apiKey",
-      "value": "dev-key-change-me"
+      "value": "<your-api-key>"
     },
     {
       "key": "orderId",
@@ -53,6 +53,32 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": []
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"name\": \"Order Management API\",\n  \"version\": \"1.0.0\",\n  \"health\": \"/health\",\n  \"orders\": \"/api/v1/orders\"\n}"
+            }
           ]
         },
         {
@@ -80,6 +106,34 @@
                   "pm.test('database is up', () => pm.expect(pm.response.json().db).to.eql('up'));"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"status\": \"ok\",\n  \"db\": \"up\",\n  \"uptimeSeconds\": 512\n}"
             }
           ]
         }
@@ -152,6 +206,71 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders"
+                  ]
+                },
+                "description": "Creates a pending order. The server calculates lineTotal, itemCount and totalAmount. A fresh Idempotency-Key is generated before each run.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer\": {\n    \"name\": \"Aarav Mehta\",\n    \"email\": \"aarav@example.com\"\n  },\n  \"items\": [\n    {\n      \"productId\": \"SKU-LINEN-SHIRT\",\n      \"name\": \"Linen Shirt\",\n      \"quantity\": 2,\n      \"price\": 2499.5\n    },\n    {\n      \"productId\": \"SKU-CHINO\",\n      \"name\": \"Chino Trousers\",\n      \"quantity\": 1,\n      \"price\": 1299\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "location",
+                  "value": "/api/v1/orders/6b36c7b8093bb617f0242675"
+                },
+                {
+                  "key": "ratelimit",
+                  "value": "limit=30, remaining=29, reset=60"
+                },
+                {
+                  "key": "ratelimit-policy",
+                  "value": "30;w=60"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"customer\": {\n      \"name\": \"Aarav Mehta\",\n      \"email\": \"aarav@example.com\"\n    },\n    \"items\": [\n      {\n        \"productId\": \"SKU-LINEN-SHIRT\",\n        \"name\": \"Linen Shirt\",\n        \"quantity\": 2,\n        \"price\": 2499.5,\n        \"lineTotal\": 4999\n      },\n      {\n        \"productId\": \"SKU-CHINO\",\n        \"name\": \"Chino Trousers\",\n        \"quantity\": 1,\n        \"price\": 1299,\n        \"lineTotal\": 1299\n      }\n    ],\n    \"itemCount\": 3,\n    \"totalAmount\": 6298,\n    \"status\": \"pending\",\n    \"createdAt\": \"2026-12-31T21:23:04.256Z\",\n    \"updatedAt\": \"2026-12-31T21:23:04.256Z\",\n    \"id\": \"6b36c7b8093bb617f0242675\"\n  }\n}"
+            }
           ]
         },
         {
@@ -206,6 +325,71 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders"
+                  ]
+                },
+                "description": "Same Idempotency-Key and same body as \"Create order\": returns the saved response instead of creating a second order.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer\": {\n    \"name\": \"Aarav Mehta\",\n    \"email\": \"aarav@example.com\"\n  },\n  \"items\": [\n    {\n      \"productId\": \"SKU-LINEN-SHIRT\",\n      \"name\": \"Linen Shirt\",\n      \"quantity\": 2,\n      \"price\": 2499.5\n    },\n    {\n      \"productId\": \"SKU-CHINO\",\n      \"name\": \"Chino Trousers\",\n      \"quantity\": 1,\n      \"price\": 1299\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "idempotent-replayed",
+                  "value": "true"
+                },
+                {
+                  "key": "ratelimit",
+                  "value": "limit=30, remaining=28, reset=60"
+                },
+                {
+                  "key": "ratelimit-policy",
+                  "value": "30;w=60"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"customer\": {\n      \"name\": \"Aarav Mehta\",\n      \"email\": \"aarav@example.com\"\n    },\n    \"items\": [\n      {\n        \"productId\": \"SKU-LINEN-SHIRT\",\n        \"name\": \"Linen Shirt\",\n        \"quantity\": 2,\n        \"price\": 2499.5,\n        \"lineTotal\": 4999\n      },\n      {\n        \"productId\": \"SKU-CHINO\",\n        \"name\": \"Chino Trousers\",\n        \"quantity\": 1,\n        \"price\": 1299,\n        \"lineTotal\": 1299\n      }\n    ],\n    \"itemCount\": 3,\n    \"totalAmount\": 6298,\n    \"status\": \"pending\",\n    \"createdAt\": \"2026-12-31T21:23:04.256Z\",\n    \"updatedAt\": \"2026-12-31T21:23:04.256Z\",\n    \"id\": \"6b36c7b8093bb617f0242675\"\n  }\n}"
+            }
           ]
         },
         {
@@ -246,6 +430,46 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders?page=1&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"customer\": {\n        \"name\": \"Aarav Mehta\",\n        \"email\": \"aarav@example.com\"\n      },\n      \"items\": [\n        {\n          \"productId\": \"SKU-LINEN-SHIRT\",\n          \"name\": \"Linen Shirt\",\n          \"quantity\": 2,\n          \"price\": 2499.5,\n          \"lineTotal\": 4999\n        },\n        {\n          \"productId\": \"SKU-CHINO\",\n          \"name\": \"Chino Trousers\",\n          \"quantity\": 1,\n          \"price\": 1299,\n          \"lineTotal\": 1299\n        }\n      ],\n      \"itemCount\": 3,\n      \"totalAmount\": 6298,\n      \"status\": \"pending\",\n      \"createdAt\": \"2026-12-31T21:23:04.256Z\",\n      \"updatedAt\": \"2026-12-31T21:23:04.256Z\",\n      \"id\": \"6b36c7b8093bb617f0242675\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
           ]
         },
         {
@@ -282,6 +506,42 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders?status=pending",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "pending"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"customer\": {\n        \"name\": \"Aarav Mehta\",\n        \"email\": \"aarav@example.com\"\n      },\n      \"items\": [\n        {\n          \"productId\": \"SKU-LINEN-SHIRT\",\n          \"name\": \"Linen Shirt\",\n          \"quantity\": 2,\n          \"price\": 2499.5,\n          \"lineTotal\": 4999\n        },\n        {\n          \"productId\": \"SKU-CHINO\",\n          \"name\": \"Chino Trousers\",\n          \"quantity\": 1,\n          \"price\": 1299,\n          \"lineTotal\": 1299\n        }\n      ],\n      \"itemCount\": 3,\n      \"totalAmount\": 6298,\n      \"status\": \"pending\",\n      \"createdAt\": \"2026-12-31T21:23:04.256Z\",\n      \"updatedAt\": \"2026-12-31T21:23:04.256Z\",\n      \"id\": \"6b36c7b8093bb617f0242675\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
           ]
         },
         {
@@ -312,6 +572,37 @@
                   "pm.test('order is pending', () => pm.expect(pm.response.json().data.status).to.eql('pending'));"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders/6b36c7b8093bb617f0242675",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"customer\": {\n      \"name\": \"Aarav Mehta\",\n      \"email\": \"aarav@example.com\"\n    },\n    \"items\": [\n      {\n        \"productId\": \"SKU-LINEN-SHIRT\",\n        \"name\": \"Linen Shirt\",\n        \"quantity\": 2,\n        \"price\": 2499.5,\n        \"lineTotal\": 4999\n      },\n      {\n        \"productId\": \"SKU-CHINO\",\n        \"name\": \"Chino Trousers\",\n        \"quantity\": 1,\n        \"price\": 1299,\n        \"lineTotal\": 1299\n      }\n    ],\n    \"itemCount\": 3,\n    \"totalAmount\": 6298,\n    \"status\": \"pending\",\n    \"createdAt\": \"2026-12-31T21:23:04.256Z\",\n    \"updatedAt\": \"2026-12-31T21:23:04.256Z\",\n    \"id\": \"6b36c7b8093bb617f0242675\"\n  }\n}"
             }
           ]
         },
@@ -364,6 +655,64 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders/6b36c7b8093bb617f0242675",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                },
+                "description": "Customer and items can only be changed while the order is pending. Totals are recalculated.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"SKU-LINEN-SHIRT\",\n      \"name\": \"Linen Shirt\",\n      \"quantity\": 3,\n      \"price\": 2499.5\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "ratelimit",
+                  "value": "limit=30, remaining=27, reset=59"
+                },
+                {
+                  "key": "ratelimit-policy",
+                  "value": "30;w=60"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"customer\": {\n      \"name\": \"Aarav Mehta\",\n      \"email\": \"aarav@example.com\"\n    },\n    \"items\": [\n      {\n        \"productId\": \"SKU-LINEN-SHIRT\",\n        \"name\": \"Linen Shirt\",\n        \"quantity\": 3,\n        \"price\": 2499.5,\n        \"lineTotal\": 7498.5\n      }\n    ],\n    \"itemCount\": 3,\n    \"totalAmount\": 7498.5,\n    \"status\": \"pending\",\n    \"createdAt\": \"2026-12-31T21:23:04.256Z\",\n    \"updatedAt\": \"2026-12-31T21:23:05.390Z\",\n    \"id\": \"6b36c7b8093bb617f0242675\"\n  }\n}"
+            }
           ]
         },
         {
@@ -413,6 +762,63 @@
                   "pm.test('paidAt is set', () => pm.expect(pm.response.json().data.paidAt).to.be.a('string'));"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders/6b36c7b8093bb617f0242675",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"paid\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "ratelimit",
+                  "value": "limit=30, remaining=26, reset=59"
+                },
+                {
+                  "key": "ratelimit-policy",
+                  "value": "30;w=60"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"customer\": {\n      \"name\": \"Aarav Mehta\",\n      \"email\": \"aarav@example.com\"\n    },\n    \"items\": [\n      {\n        \"productId\": \"SKU-LINEN-SHIRT\",\n        \"name\": \"Linen Shirt\",\n        \"quantity\": 3,\n        \"price\": 2499.5,\n        \"lineTotal\": 7498.5\n      }\n    ],\n    \"itemCount\": 3,\n    \"totalAmount\": 7498.5,\n    \"status\": \"paid\",\n    \"createdAt\": \"2026-12-31T21:23:04.256Z\",\n    \"updatedAt\": \"2026-12-31T21:23:05.629Z\",\n    \"paidAt\": \"2026-12-31T21:23:05.629Z\",\n    \"id\": \"6b36c7b8093bb617f0242675\"\n  }\n}"
             }
           ]
         },
@@ -464,6 +870,63 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders/6b36c7b8093bb617f0242675",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"shipped\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "ratelimit",
+                  "value": "limit=30, remaining=25, reset=59"
+                },
+                {
+                  "key": "ratelimit-policy",
+                  "value": "30;w=60"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"customer\": {\n      \"name\": \"Aarav Mehta\",\n      \"email\": \"aarav@example.com\"\n    },\n    \"items\": [\n      {\n        \"productId\": \"SKU-LINEN-SHIRT\",\n        \"name\": \"Linen Shirt\",\n        \"quantity\": 3,\n        \"price\": 2499.5,\n        \"lineTotal\": 7498.5\n      }\n    ],\n    \"itemCount\": 3,\n    \"totalAmount\": 7498.5,\n    \"status\": \"shipped\",\n    \"createdAt\": \"2026-12-31T21:23:04.256Z\",\n    \"updatedAt\": \"2026-12-31T21:23:05.863Z\",\n    \"paidAt\": \"2026-12-31T21:23:05.629Z\",\n    \"shippedAt\": \"2026-12-31T21:23:05.863Z\",\n    \"id\": \"6b36c7b8093bb617f0242675\"\n  }\n}"
+            }
           ]
         },
         {
@@ -511,6 +974,66 @@
                   "pm.collectionVariables.set('cancelOrderId', pm.response.json().data.id);"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer\": {\n    \"name\": \"Aarav Mehta\",\n    \"email\": \"aarav@example.com\"\n  },\n  \"items\": [\n    {\n      \"productId\": \"SKU-LINEN-SHIRT\",\n      \"name\": \"Linen Shirt\",\n      \"quantity\": 2,\n      \"price\": 2499.5\n    },\n    {\n      \"productId\": \"SKU-CHINO\",\n      \"name\": \"Chino Trousers\",\n      \"quantity\": 1,\n      \"price\": 1299\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "location",
+                  "value": "/api/v1/orders/6b36c7ba093bb617f0242677"
+                },
+                {
+                  "key": "ratelimit",
+                  "value": "limit=30, remaining=24, reset=59"
+                },
+                {
+                  "key": "ratelimit-policy",
+                  "value": "30;w=60"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"customer\": {\n      \"name\": \"Aarav Mehta\",\n      \"email\": \"aarav@example.com\"\n    },\n    \"items\": [\n      {\n        \"productId\": \"SKU-LINEN-SHIRT\",\n        \"name\": \"Linen Shirt\",\n        \"quantity\": 2,\n        \"price\": 2499.5,\n        \"lineTotal\": 4999\n      },\n      {\n        \"productId\": \"SKU-CHINO\",\n        \"name\": \"Chino Trousers\",\n        \"quantity\": 1,\n        \"price\": 1299,\n        \"lineTotal\": 1299\n      }\n    ],\n    \"itemCount\": 3,\n    \"totalAmount\": 6298,\n    \"status\": \"pending\",\n    \"createdAt\": \"2026-12-31T21:23:06.045Z\",\n    \"updatedAt\": \"2026-12-31T21:23:06.045Z\",\n    \"id\": \"6b36c7ba093bb617f0242677\"\n  }\n}"
             }
           ]
         },
@@ -563,6 +1086,64 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders/6b36c7ba093bb617f0242677/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders",
+                    "{{cancelOrderId}}",
+                    "cancel"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Customer changed their mind\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "ratelimit",
+                  "value": "limit=30, remaining=23, reset=58"
+                },
+                {
+                  "key": "ratelimit-policy",
+                  "value": "30;w=60"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"customer\": {\n      \"name\": \"Aarav Mehta\",\n      \"email\": \"aarav@example.com\"\n    },\n    \"items\": [\n      {\n        \"productId\": \"SKU-LINEN-SHIRT\",\n        \"name\": \"Linen Shirt\",\n        \"quantity\": 2,\n        \"price\": 2499.5,\n        \"lineTotal\": 4999\n      },\n      {\n        \"productId\": \"SKU-CHINO\",\n        \"name\": \"Chino Trousers\",\n        \"quantity\": 1,\n        \"price\": 1299,\n        \"lineTotal\": 1299\n      }\n    ],\n    \"itemCount\": 3,\n    \"totalAmount\": 6298,\n    \"status\": \"cancelled\",\n    \"createdAt\": \"2026-12-31T21:23:06.045Z\",\n    \"updatedAt\": \"2026-12-31T21:23:06.315Z\",\n    \"cancellationReason\": \"Customer changed their mind\",\n    \"cancelledAt\": \"2026-12-31T21:23:06.315Z\",\n    \"id\": \"6b36c7ba093bb617f0242677\"\n  }\n}"
+            }
           ]
         }
       ]
@@ -613,6 +1194,50 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer\": {\n    \"name\": \"Aarav Mehta\",\n    \"email\": \"aarav@example.com\"\n  },\n  \"items\": [\n    {\n      \"productId\": \"SKU-LINEN-SHIRT\",\n      \"name\": \"Linen Shirt\",\n      \"quantity\": 2,\n      \"price\": 2499.5\n    },\n    {\n      \"productId\": \"SKU-CHINO\",\n      \"name\": \"Chino Trousers\",\n      \"quantity\": 1,\n      \"price\": 1299\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"UNAUTHORIZED\",\n    \"message\": \"Missing API key. Send it in the X-API-Key header.\"\n  }\n}"
+            }
           ]
         },
         {
@@ -660,6 +1285,54 @@
                   "pm.test('error code is UNAUTHORIZED', () => pm.expect(pm.response.json().error.code).to.eql('UNAUTHORIZED'));"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "not-a-real-key"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer\": {\n    \"name\": \"Aarav Mehta\",\n    \"email\": \"aarav@example.com\"\n  },\n  \"items\": [\n    {\n      \"productId\": \"SKU-LINEN-SHIRT\",\n      \"name\": \"Linen Shirt\",\n      \"quantity\": 2,\n      \"price\": 2499.5\n    },\n    {\n      \"productId\": \"SKU-CHINO\",\n      \"name\": \"Chino Trousers\",\n      \"quantity\": 1,\n      \"price\": 1299\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"UNAUTHORIZED\",\n    \"message\": \"Invalid API key.\"\n  }\n}"
             }
           ]
         },
@@ -710,6 +1383,62 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "400 Bad Request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer\": {\n    \"name\": \"\",\n    \"email\": \"not-an-email\"\n  },\n  \"items\": [\n    {\n      \"productId\": \"SKU-1\",\n      \"quantity\": 0,\n      \"price\": -5\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "ratelimit",
+                  "value": "limit=30, remaining=22, reset=58"
+                },
+                {
+                  "key": "ratelimit-policy",
+                  "value": "30;w=60"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Request validation failed\",\n    \"details\": [\n      {\n        \"field\": \"customer.name\",\n        \"message\": \"is required\"\n      },\n      {\n        \"field\": \"customer.email\",\n        \"message\": \"must be a valid email address\"\n      },\n      {\n        \"field\": \"items.0.quantity\",\n        \"message\": \"must be at least 1\"\n      },\n      {\n        \"field\": \"items.0.price\",\n        \"message\": \"must be zero or more\"\n      }\n    ]\n  }\n}"
+            }
           ]
         },
         {
@@ -758,6 +1487,54 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "400 Bad Request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{ \"customer\": ",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_JSON\",\n    \"message\": \"Request body is not valid JSON.\"\n  }\n}"
+            }
           ]
         },
         {
@@ -789,6 +1566,37 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "400 Bad Request",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders/not-an-id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders",
+                    "not-an-id"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_ID\",\n    \"message\": \"\\\"not-an-id\\\" is not a valid order id.\"\n  }\n}"
+            }
           ]
         },
         {
@@ -819,6 +1627,37 @@
                   "pm.test('error code is NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND'));"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders/000000000000000000000000",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders",
+                    "000000000000000000000000"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"Order 000000000000000000000000 was not found.\"\n  }\n}"
             }
           ]
         },
@@ -870,6 +1709,64 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "409 Conflict",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders/6b36c7b8093bb617f0242675/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "ratelimit",
+                  "value": "limit=30, remaining=21, reset=57"
+                },
+                {
+                  "key": "ratelimit-policy",
+                  "value": "30;w=60"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"INVALID_STATUS_TRANSITION\",\n    \"message\": \"Cannot change order status from \\\"shipped\\\" to \\\"cancelled\\\".\",\n    \"details\": {\n      \"from\": \"shipped\",\n      \"to\": \"cancelled\",\n      \"allowed\": []\n    }\n  }\n}"
+            }
           ]
         },
         {
@@ -918,6 +1815,63 @@
                   "pm.test('error code is ORDER_NOT_EDITABLE', () => pm.expect(pm.response.json().error.code).to.eql('ORDER_NOT_EDITABLE'));"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "409 Conflict",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders/6b36c7b8093bb617f0242675",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer\": {\n    \"name\": \"Someone Else\",\n    \"email\": \"else@example.com\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "ratelimit",
+                  "value": "limit=30, remaining=20, reset=57"
+                },
+                {
+                  "key": "ratelimit-policy",
+                  "value": "30;w=60"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"ORDER_NOT_EDITABLE\",\n    \"message\": \"Order details can only be changed while the order is pending (current status: \\\"shipped\\\").\"\n  }\n}"
             }
           ]
         },
@@ -970,6 +1924,66 @@
                   "pm.test('error code is IDEMPOTENCY_KEY_REUSED', () => pm.expect(pm.response.json().error.code).to.eql('IDEMPOTENCY_KEY_REUSED'));"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "422 Unprocessable Entity",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer\": {\n    \"name\": \"Aarav Mehta\",\n    \"email\": \"aarav@example.com\"\n  },\n  \"items\": [\n    {\n      \"productId\": \"SKU-OTHER\",\n      \"quantity\": 1,\n      \"price\": 10\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "ratelimit",
+                  "value": "limit=30, remaining=19, reset=57"
+                },
+                {
+                  "key": "ratelimit-policy",
+                  "value": "30;w=60"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"IDEMPOTENCY_KEY_REUSED\",\n    \"message\": \"This Idempotency-Key was already used with a different request body.\"\n  }\n}"
             }
           ]
         }
